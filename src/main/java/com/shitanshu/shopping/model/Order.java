@@ -29,7 +29,7 @@ public class Order {
     // SHIPPING ADDRESS
     // =========================
 
-    @Column(nullable = false)
+    @Column(name = "full_name", nullable = false)
     private String fullName;
 
     @Column(nullable = false)
@@ -52,7 +52,7 @@ public class Order {
     // ORDER DETAILS
     // =========================
 
-    @Column(nullable = false)
+    @Column(name = "total_amount", nullable = false)
     private Double totalAmount;
 
 
