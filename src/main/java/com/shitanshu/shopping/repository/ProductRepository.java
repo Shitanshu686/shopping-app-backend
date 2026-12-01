@@ -42,8 +42,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer>, JpaS
     // MODULE 32/33: CONCURRENCY & LOCKING QUERIES
     // ==========================================
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT p FROM Product p WHERE p.id = :id")
+    @Query(value = "SELECT * FROM products WHERE id = :id FOR UPDATE", nativeQuery = true)
     Optional<Product> findByIdWithPessimisticLock(@Param("id") Integer id);
 
     @Modifying
