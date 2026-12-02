@@ -12,11 +12,6 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-
-    // =========================
-    // ORDER
-    // =========================
-
     @OneToOne
     @JoinColumn(
         name = "order_id",
@@ -25,52 +20,24 @@ public class Payment {
     )
     private Order order;
 
-
-    // =========================
-    // RAZORPAY DETAILS
-    // =========================
-
-    @Column(
-        nullable = false,
-        unique = true
-    )
+    @Column(name = "razorpay_order_id", nullable = false, unique = true)
     private String razorpayOrderId;
 
-
-    @Column(
-        unique = true
-    )
+    @Column(name = "razorpay_payment_id", unique = true)
     private String razorpayPaymentId;
 
-
-    // =========================
-    // PAYMENT DETAILS
-    // =========================
-
-    @Column(nullable = false)
+    @Column(name = "amount", nullable = false)
     private Double amount;
 
-
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "status", nullable = false)
     private PaymentStatus status;
 
-
-    @Column(nullable = false)
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
-
-
-    // =========================
-    // CONSTRUCTOR
-    // =========================
 
     public Payment() {
     }
-
-
-    // =========================
-    // GETTERS & SETTERS
-    // =========================
 
     public Integer getId() {
         return id;
@@ -80,7 +47,6 @@ public class Payment {
         this.id = id;
     }
 
-
     public Order getOrder() {
         return order;
     }
@@ -89,30 +55,21 @@ public class Payment {
         this.order = order;
     }
 
-
     public String getRazorpayOrderId() {
         return razorpayOrderId;
     }
 
-    public void setRazorpayOrderId(
-            String razorpayOrderId) {
-
-        this.razorpayOrderId =
-                razorpayOrderId;
+    public void setRazorpayOrderId(String razorpayOrderId) {
+        this.razorpayOrderId = razorpayOrderId;
     }
-
 
     public String getRazorpayPaymentId() {
         return razorpayPaymentId;
     }
 
-    public void setRazorpayPaymentId(
-            String razorpayPaymentId) {
-
-        this.razorpayPaymentId =
-                razorpayPaymentId;
+    public void setRazorpayPaymentId(String razorpayPaymentId) {
+        this.razorpayPaymentId = razorpayPaymentId;
     }
-
 
     public Double getAmount() {
         return amount;
@@ -122,26 +79,19 @@ public class Payment {
         this.amount = amount;
     }
 
-
     public PaymentStatus getStatus() {
         return status;
     }
 
-    public void setStatus(
-            PaymentStatus status) {
-
+    public void setStatus(PaymentStatus status) {
         this.status = status;
     }
-
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(
-            LocalDateTime createdAt) {
-
-        this.createdAt =
-                createdAt;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }
