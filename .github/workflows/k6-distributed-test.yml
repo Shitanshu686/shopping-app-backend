@@ -76,7 +76,6 @@ jobs:
           k6 run \
             --vus 25 \
             --duration 30s \
-            --summary-export=k6-summary-25vu.json \
             load-test-auth.js
 
       - name: Upload k6 test results

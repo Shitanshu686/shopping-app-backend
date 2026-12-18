@@ -115,3 +115,14 @@ export default function (data) {
 
   sleep(1);
 }
+
+// Export metrics only. Never serialize setup_data because it contains the JWT.
+export function handleSummary(data) {
+  return {
+    'k6-summary-25vu.json': JSON.stringify(
+      { metrics: data.metrics },
+      null,
+      2
+    ),
+  };
+}
