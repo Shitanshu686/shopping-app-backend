@@ -1,0 +1,52 @@
+name: ShopEase Tailscale Connectivity
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  connectivity-test:
+    name: Verify Private Backend Connectivity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+          ping: 100.116.53.66
+
+      - name: Verify ShopEase backend
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          RESPONSE_FILE="$(mktemp)"
+          trap 'rm -f "$RESPONSE_FILE"' EXIT
+
+          STATUS_CODE=$(curl \
+            --silent \
+            --show-error \
+            --output "$RESPONSE_FILE" \
+            --write-out '%{http_code}' \
+            --connect-timeout 10 \
+            --max-time 20 \
+            http://100.116.53.66:8080/products)
+
+          echo "HTTP Status: $STATUS_CODE"
+
+          if [[ "$STATUS_CODE" != "200" ]]; then
+            echo "Backend connectivity test failed."
+            exit 1
+          fi
+
+          jq -e '.success == true and (.data.totalElements > 0)' \
+            "$RESPONSE_FILE" > /dev/null
+
+          echo "ShopEase backend returned a valid products response."
