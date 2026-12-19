@@ -1,3 +1,4 @@
+
 name: ShopEase Tailscale Connectivity
 
 on:
@@ -30,23 +31,50 @@ jobs:
           RESPONSE_FILE="$(mktemp)"
           trap 'rm -f "$RESPONSE_FILE"' EXIT
 
-          STATUS_CODE=$(curl \
-            --silent \
-            --show-error \
-            --output "$RESPONSE_FILE" \
-            --write-out '%{http_code}' \
-            --connect-timeout 10 \
-            --max-time 20 \
-            http://100.116.53.66:8080/products)
+          SUCCESS_COUNT=0
+          FAILURE_COUNT=0
 
-          echo "HTTP Status: $STATUS_CODE"
+          echo "Starting 10 sequential backend diagnostic requests"
+          echo "Request | HTTP | Connect(s) | TTFB(s) | Total(s) | Remote IP"
 
-          if [[ "$STATUS_CODE" != "200" ]]; then
-            echo "Backend connectivity test failed."
+          for i in $(seq 1 10); do
+            RESULT=""
+
+            if RESULT=$(curl \
+              --silent \
+              --show-error \
+              --output "$RESPONSE_FILE" \
+              --write-out '%{http_code}|%{time_connect}|%{time_starttransfer}|%{time_total}|%{remote_ip}' \
+              --connect-timeout 10 \
+              --max-time 20 \
+              http://100.116.53.66:8080/products); then
+
+              IFS='|' read -r STATUS CONNECT TTFB TOTAL REMOTE <<< "$RESULT"
+
+              if [[ "$STATUS" == "200" ]] && \
+                 jq -e '.success == true and (.data.totalElements > 0)' \
+                 "$RESPONSE_FILE" > /dev/null 2>&1; then
+                echo "$i | $STATUS | $CONNECT | $TTFB | $TOTAL | $REMOTE"
+                SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+              else
+                echo "$i | HTTP/JSON validation failed | $RESULT"
+                FAILURE_COUNT=$((FAILURE_COUNT + 1))
+              fi
+            else
+              CURL_EXIT=$?
+              echo "$i | CURL ERROR | exit=$CURL_EXIT | $RESULT"
+              FAILURE_COUNT=$((FAILURE_COUNT + 1))
+            fi
+
+            sleep 1
+          done
+
+          echo "--------------------------------"
+          echo "Successful requests: $SUCCESS_COUNT"
+          echo "Failed requests: $FAILURE_COUNT"
+
+          if [[ "$FAILURE_COUNT" -gt 0 ]]; then
             exit 1
           fi
 
-          jq -e '.success == true and (.data.totalElements > 0)' \
-            "$RESPONSE_FILE" > /dev/null
-
-          echo "ShopEase backend returned a valid products response."
+          echo "All 10 backend diagnostic requests succeeded."
