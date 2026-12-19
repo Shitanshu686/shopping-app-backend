@@ -1,7 +1,19 @@
+
 name: ShopEase Remote k6 Load Test
 
 on:
   workflow_dispatch:
+    inputs:
+      vus:
+        description: 'Number of virtual users'
+        required: true
+        type: choice
+        default: '5'
+        options:
+          - '5'
+          - '10'
+          - '15'
+          - '25'
 
 permissions:
   contents: read
@@ -65,24 +77,27 @@ jobs:
       - name: Install k6
         uses: grafana/setup-k6-action@v1
 
-      - name: Run 25 VU authenticated load test
+      - name: Run authenticated load test
         env:
           BASE_URL: http://100.116.53.66:8080
           LOGIN_EMAIL: ${{ secrets.SHOPEASE_LOGIN_EMAIL }}
           LOGIN_PASSWORD: ${{ secrets.SHOPEASE_LOGIN_PASSWORD }}
+          VUS: ${{ inputs.vus }}
+          DURATION: 30s
         run: |
           set -euo pipefail
 
-          k6 run \
-            --vus 25 \
-            --duration 30s \
-            load-test-auth.js
+          echo "Running authenticated load test"
+          echo "Virtual users: $VUS"
+          echo "Duration: $DURATION"
+
+          k6 run load-test-auth.js
 
       - name: Upload k6 test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shopease-k6-25vu-results
+          name: shopease-k6-${{ inputs.vus }}vu-results
           path: k6-summary-25vu.json
           if-no-files-found: warn
           retention-days: 30
