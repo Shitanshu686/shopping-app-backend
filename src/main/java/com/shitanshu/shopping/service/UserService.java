@@ -197,10 +197,9 @@ public class UserService {
 	    // =========================
 	    // VALIDATE ROLE
 	    // =========================
-	    if (!role.equals("USER") &&
-	        !role.equals("ADMIN")) {
+	    if (!role.equals("USER") && !role.equals("ADMIN") && !role.equals("SELLER")) {
 	        throw new BadRequestException(
-	                "Role must be USER or ADMIN"
+	                "Role must be USER, ADMIN, or SELLER"
 	        );
 	    }
 	    // =========================
