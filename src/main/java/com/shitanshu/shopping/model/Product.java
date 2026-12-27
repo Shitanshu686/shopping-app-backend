@@ -16,7 +16,8 @@ import jakarta.persistence.Version;
         @Index(name = "idx_products_category", columnList = "category"),
         @Index(name = "idx_products_brand", columnList = "brand"),
         @Index(name = "idx_products_price", columnList = "price"),
-        @Index(name = "idx_products_cat_price", columnList = "category, price")
+        @Index(name = "idx_products_cat_price", columnList = "category, price"),
+        @Index(name = "idx_products_seller", columnList = "seller_id")
     }
 )
 public class Product {
@@ -43,6 +44,9 @@ public class Product {
     private String category;
 
     private Integer stock;
+
+    @Column(name = "seller_id")
+    private Long sellerId;
 
     @Version
     private Long version;
@@ -151,6 +155,14 @@ public class Product {
 
     public void setStock(Integer stock) {
         this.stock = stock;
+    }
+
+    public Long getSellerId() {
+        return sellerId;
+    }
+
+    public void setSellerId(Long sellerId) {
+        this.sellerId = sellerId;
     }
 
     public Long getVersion() {

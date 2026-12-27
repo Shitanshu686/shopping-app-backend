@@ -28,6 +28,10 @@ public interface ProductRepository extends JpaRepository<Product, Integer>, JpaS
 
     Page<Product> findAll(Pageable pageable);
 
+    List<Product> findBySellerIdOrderByIdDesc(Long sellerId);
+
+    Optional<Product> findByIdAndSellerId(Integer id, Long sellerId);
+
     Page<Product> findByNameContainingIgnoreCase(String name, Pageable pageable);
 
     Page<Product> findByCategoryIgnoreCase(String category, Pageable pageable);
